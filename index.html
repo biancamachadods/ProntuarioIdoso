@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prontuário do Idoso — AMA UBS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+<style>
+/* ================================================
+   VARIÁVEIS & RESET
+================================================ */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;900&family=Sora:wght@700;900&display=swap');
+
+:root {
+  --roxo:        #6c3fc5;
+  --roxo-claro:  #8b5cf6;
+  --roxo-escuro: #3b1f7a;
+  --roxo-bg:     #f3f0ff;
+  --azul:        #2563eb;
+  --verde:       #10b981;
+  --amarelo:     #f59e0b;
+  --vermelho:    #ef4444;
+  --cinza:       #64748b;
+  --cinza-claro: #e2e8f0;
+  --branco:      #ffffff;
+  --fundo:       #f8f7ff;
+  --texto:       #1e1b4b;
+  --sombra:      0 4px 24px rgba(108,63,197,0.10);
+  --sombra-lg:   0 12px 40px rgba(108,63,197,0.18);
+  --radius:      12px;
+  --radius-lg:   18px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  min-height: 100vh;
+}
+
+/* ================================================
+   CABEÇALHO
+================================================ */
+#cabecalho {
+  background: linear-gradient(135deg, var(--roxo-escuro) 0%, var(--roxo) 60%, var(--roxo-claro) 100%);
+  color: white;
+  padding: 14px 18px 0;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 4px 20px rgba(108,63,197,0.35);
+}
+
+.cab-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cab-titulo {
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.cab-sub {
+  font-size: 10px;
+  opacity: 0.7;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Seletor de Equipe/Microárea */
+.nav-selecao {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+
+.sel-label {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.75;
+}
+
+.sel-grupo {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.sel-btn {
+  background: rgba(255,255,255,0.12);
+  border: 1.5px solid rgba(255,255,255,0.20);
+  color: rgba(255,255,255,0.80);
+  border-radius: 8px 8px 0 0;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+.sel-btn:hover { background: rgba(255,255,255,0.22); color: white; }
+.sel-btn.ativo {
+  background: var(--fundo);
+  color: var(--roxo-escuro);
+  border-color: var(--fundo);
+  border-bottom-color: var(--fundo);
+}
+
+.nav-micro {
+  display: flex;
+  gap: 2px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 0 0 10px 10px;
+  padding: 5px 8px 6px;
+  flex-wrap: wrap;
+}
+
+.micro-btn {
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.75);
+  border-radius: 6px;
+  padding: 4px 11px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+}
+.micro-btn:hover  { background: rgba(255,255,255,0.20); color: white; }
+.micro-btn.ativo  { background: var(--roxo-claro); color: white; border-color: var(--roxo-claro); box-shadow: 0 2px 8px rgba(139,92,246,0.4); }
+
+/* ================================================
+   BARRA DRIVE
+================================================ */
+#drive-bar {
+  background: rgba(0,0,0,0.18);
+  border-top: 1px solid rgba(255,255,255,0.10);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+#drive-status {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.85);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#drive-status .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #94a3b8; flex-shrink: 0;
+}
+#drive-status .dot.conectado   { background: #34d399; box-shadow: 0 0 6px #34d399; }
+#drive-status .dot.sincronizando { background: #fbbf24; animation: pisca 0.8s infinite; }
+#drive-status .dot.erro        { background: var(--vermelho); }
+@keyframes pisca { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.drive-btns { display: flex; gap: 4px; }
+.btn-drive {
+  border: none; border-radius: 6px;
+  padding: 4px 10px; font-size: 9px; font-weight: 800;
+  cursor: pointer; transition: all 0.2s; text-transform: uppercase;
+  letter-spacing: 0.3px; display: flex; align-items: center; gap: 3px;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-drive:active { transform: scale(0.95); }
+.btn-drive-conectar { background: #4285F4; color: white; }
+.btn-drive-salvar   { background: var(--verde); color: white; }
+.btn-drive-sair     { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.2); }
+
+/* ================================================
+   ÁREA PRINCIPAL
+================================================ */
+#area-principal {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px 14px 40px;
+}
+
+/* Breadcrumb */
+#breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cinza);
+  flex-wrap: wrap;
+}
+#breadcrumb span { color: var(--roxo); font-weight: 800; }
+#breadcrumb .sep { opacity: 0.4; }
+
+/* Header da lista */
+.lista-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.lista-header h2 {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--roxo-escuro);
+  flex: 1;
+}
+
+.busca-input {
+  border: 2px solid var(--cinza-claro);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 200px;
+  font-family: 'DM Sans', sans-serif;
+  background: white;
+}
+.busca-input:focus { border-color: var(--roxo-claro); }
+
+/* Botão novo */
+.btn-novo {
+  background: linear-gradient(135deg, var(--roxo) 0%, var(--roxo-claro) 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 4px 12px rgba(108,63,197,0.3);
+}
+.btn-novo:hover { box-shadow: 0 6px 18px rgba(108,63,197,0.45); transform: translateY(-1px); }
+.btn-novo:active { transform: scale(0.97); }
+
+/* Stats bar */
+.stats-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  background: white;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cinza);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.stat-pill .n { font-size: 14px; font-weight: 900; }
+.stat-pill.roxo .n { color: var(--roxo); }
+.stat-pill.verde .n { color: var(--verde); }
+.stat-pill.amarelo .n { color: var(--amarelo); }
+.stat-pill.vermelho .n { color: var(--vermelho); }
+
+/* Lista de prontuários */
+.pront-lista { display: flex; flex-direction: column; gap: 8px; }
+
+.pront-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 13px 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 4px solid var(--cinza-claro);
+  position: relative;
+  overflow: hidden;
+}
+.pront-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, rgba(108,63,197,0.03), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pront-card:hover { box-shadow: var(--sombra-lg); transform: translateY(-2px); border-left-color: var(--roxo-claro); }
+.pront-card:hover::before { opacity: 1; }
+
+.pront-card-icon { font-size: 28px; flex-shrink: 0; }
+.pront-card-info { flex: 1; min-width: 0; }
+.pront-card-nome { font-size: 15px; font-weight: 800; color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pront-card-sub  { font-size: 11px; color: var(--cinza); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
+.pront-card-tags { display: flex; gap: 5px; align-items: center; flex-shrink: 0; flex-wrap: wrap; }
+
+.badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.badge-saudavel  { background: #d1fae5; color: #065f46; }
+.badge-prefragil { background: #fef3c7; color: #92400e; }
+.badge-fragil    { background: #fee2e2; color: #991b1b; }
+.badge-sem       { background: #f1f5f9; color: #64748b; }
+.badge-pts       { background: #ede9fe; color: var(--roxo-escuro); }
+.badge-alerta    { background: #fee2e2; color: var(--vermelho); font-weight: 900; }
+
+/* Vazio */
+.vazio {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--cinza);
+}
+.vazio-icon { font-size: 52px; margin-bottom: 12px; opacity: 0.5; }
+.vazio-txt  { font-size: 15px; font-weight: 700; }
+.vazio-sub  { font-size: 12px; margin-top: 5px; opacity: 0.7; }
+
+/* ================================================
+   MODAIS
+================================================ */
+.overlay-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(30,27,75,0.60);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+.overlay-modal.ativo { display: flex; }
+
+.modal-box {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: var(--sombra-lg);
+  animation: slideUp 0.22s ease;
+  position: relative;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.modal-box.largo { max-width: 560px; }
+
+@keyframes slideUp {
+  from { transform: translateY(28px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.modal-titulo {
+  font-family: 'Sora', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--roxo-escuro);
+  text-align: center;
+  margin-bottom: 4px;
+}
+.modal-sub {
+  font-size: 11px;
+  color: var(--cinza);
+  text-align: center;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+}
+
+.modal-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+  margin-top: 10px;
+  display: block;
+}
+.modal-input, .modal-select, .modal-textarea {
+  width: 100%;
+  border: 2px solid var(--cinza-claro);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--texto);
+}
+.modal-input:focus, .modal-select:focus, .modal-textarea:focus {
+  border-color: var(--roxo-claro);
+  box-shadow: 0 0 0 3px rgba(139,92,246,0.12);
+}
+.modal-input[readonly] { background: #fafafa; color: #888; }
+.modal-textarea { resize: vertical; min-height: 65px; }
+.upper { text-transform: uppercase; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 10px; }
+
+.secao-titulo {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--roxo);
+  border-bottom: 2px solid var(--roxo-bg);
+  padding-bottom: 4px;
+  margin: 16px 0 8px;
+}
+
+.modal-acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.btn-fechar {
+  position: absolute;
+  top: 14px; right: 16px;
+  background: none; border: none;
+  font-size: 20px; color: #94a3b8;
+  cursor: pointer; line-height: 1;
+  transition: color 0.2s;
+}
+.btn-fechar:hover { color: var(--texto); }
+
+.btn-salvar {
+  flex: 2;
+  background: linear-gradient(135deg, var(--roxo) 0%, var(--roxo-claro) 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 4px 12px rgba(108,63,197,0.3);
+}
+.btn-salvar:hover { box-shadow: 0 6px 18px rgba(108,63,197,0.45); }
+
+.btn-secundario {
+  flex: 1;
+  background: #f1f5f9;
+  color: #64748b;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-secundario:hover { background: #e2e8f0; }
+
+.btn-perigo {
+  flex: 1;
+  background: #fee2e2;
+  color: var(--vermelho);
+  border: 2px solid var(--vermelho);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-perigo:hover { background: var(--vermelho); color: white; }
+
+/* ================================================
+   TOAST
+================================================ */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--roxo-escuro);
+  color: white;
+  padding: 10px 22px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 9999;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(59,31,122,0.35);
+}
+#toast.visivel { transform: translateX(-50%) translateY(0); }
+
+/* ================================================
+   DRIVE LOADING
+================================================ */
+#drive-loading-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(59,31,122,0.82);
+  z-index: 9998;
+  align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px;
+  backdrop-filter: blur(6px);
+}
+#drive-loading-overlay.ativo { display: flex; }
+.spinner {
+  width: 46px; height: 46px;
+  border: 4px solid rgba(255,255,255,0.2);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#drive-loading-overlay p {
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+/* ================================================
+   RESPONSIVO
+================================================ */
+@media (max-width: 600px) {
+  .lista-header h2 { font-size: 17px; }
+  .busca-input { width: 140px; }
+  .cab-titulo  { font-size: 11px; }
+  .sel-btn     { font-size: 9px; padding: 4px 8px; }
+  .micro-btn   { font-size: 9px; padding: 3px 8px; }
+  .modal-box   { padding: 18px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* Linha com botões de equipe em colunas com scroll */
+.equipes-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0;
+}
+.equipes-row::-webkit-scrollbar { display: none; }
+
+.chip-equipe {
+  background: rgba(255,255,255,0.10);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-bottom: none;
+  color: rgba(255,255,255,0.70);
+  border-radius: 8px 8px 0 0;
+  padding: 6px 13px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: 'DM Sans', sans-serif;
+  letter-spacing: 0.3px;
+}
+.chip-equipe:hover { background: rgba(255,255,255,0.20); color: white; }
+.chip-equipe.ativo { background: var(--fundo); color: var(--roxo-escuro); border-color: var(--fundo); }
+
+.microareas-row {
+  background: rgba(0,0,0,0.15);
+  padding: 6px 14px 7px;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.chip-micro {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.65);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+}
+.chip-micro:hover { background: rgba(255,255,255,0.18); color: white; }
+.chip-micro.ativo { background: var(--roxo-claro); color: white; border-color: var(--roxo-claro); box-shadow: 0 2px 10px rgba(139,92,246,0.35); }
+
+/* Barra de filtro rápido */
+.filtro-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.filtro-chip {
+  background: white;
+  border: 2px solid var(--cinza-claro);
+  color: var(--cinza);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+}
+.filtro-chip.ativo, .filtro-chip:hover {
+  border-color: var(--roxo-claro);
+  color: var(--roxo);
+  background: var(--roxo-bg);
+}
+
+/* Botões ação topo */
+.acoes-topo {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.btn-acao {
+  background: white;
+  border: 2px solid var(--cinza-claro);
+  color: var(--cinza);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-acao:hover { border-color: var(--roxo-claro); color: var(--roxo); }
+.btn-acao.vermelho { border-color: #fca5a5; color: var(--vermelho); }
+.btn-acao.vermelho:hover { background: #fee2e2; }
+
+/* Contador de microárea */
+.micro-contadores {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cinza);
+  flex-wrap: wrap;
+}
+.micro-contadores strong { color: var(--roxo); }
+</style>
+</head>
+<body>
+
+<!-- ================================================
+     CABEÇALHO
+================================================ -->
+<div id="cabecalho">
+  <div class="cab-topo">
+    <div>
+      <div class="cab-titulo">👴 Prontuário do Idoso</div>
+      <div class="cab-sub">AMA UBS INTEGRADA JD. SÃO FRANCISCO II</div>
+    </div>
+  </div>
+
+  <!-- Equipes -->
+  <div class="equipes-row" id="equipes-row"></div>
+
+  <!-- Microáreas da equipe selecionada -->
+  <div class="microareas-row" id="microareas-row"></div>
+
+  <!-- Drive -->
+  <div id="drive-bar">
+    <div id="drive-status">
+      <span class="dot" id="drive-dot"></span>
+      <span id="drive-status-texto">Drive: não conectado</span>
+    </div>
+    <div class="drive-btns">
+      <button class="btn-drive btn-drive-conectar" id="btn-conectar-drive" onclick="handleAuthClick()">🔗 Conectar Google Drive</button>
+      <button class="btn-drive btn-drive-salvar"   id="btn-salvar-drive"   onclick="salvarNoDrive()" style="display:none">☁ Salvar</button>
+      <button class="btn-drive btn-drive-sair"     id="btn-sair-drive"     onclick="handleSignOut()"  style="display:none">Sair</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     ÁREA PRINCIPAL
+================================================ -->
+<div id="area-principal">
+
+  <div id="breadcrumb"></div>
+
+  <div class="lista-header">
+    <h2 id="titulo-lista">👴 Prontuário do Idoso</h2>
+    <input type="text" class="busca-input" id="busca-idoso" placeholder="🔍 Buscar..." oninput="renderLista()">
+    <button class="btn-novo" onclick="abrirModal(null)">+ Novo Idoso</button>
+  </div>
+
+  <div class="acoes-topo">
+    <button class="btn-acao" onclick="exportarBackup()">💾 Backup</button>
+    <button class="btn-acao" onclick="importarBackup()">📥 Importar</button>
+    <button class="btn-acao" onclick="gerarPDF()">📄 PDF</button>
+  </div>
+  <input type="file" id="input-importar" accept=".json" style="display:none" onchange="processarImportacao(event)">
+
+  <div class="filtro-bar">
+    <button class="filtro-chip ativo" data-filtro="" onclick="setFiltro(this,'')">Todos</button>
+    <button class="filtro-chip" data-filtro="saudavel"  onclick="setFiltro(this,'saudavel')">Saudável</button>
+    <button class="filtro-chip" data-filtro="prefragil" onclick="setFiltro(this,'prefragil')">Pré-frágil</button>
+    <button class="filtro-chip" data-filtro="fragil"    onclick="setFiltro(this,'fragil')">Frágil</button>
+    <button class="filtro-chip" data-filtro="pts"       onclick="setFiltro(this,'pts')">PTS</button>
+    <button class="filtro-chip" data-filtro="retorno"   onclick="setFiltro(this,'retorno')">Retorno próximo</button>
+  </div>
+
+  <div class="stats-bar" id="stats-bar"></div>
+  <div class="micro-contadores" id="micro-contadores"></div>
+
+  <div class="pront-lista" id="lista-idosos"></div>
+</div>
+
+<!-- ================================================
+     MODAL: IDOSO
+================================================ -->
+<div id="overlay-idoso" class="overlay-modal" onclick="fecharFora(event)">
+  <div class="modal-box largo" style="position:relative">
+    <button class="btn-fechar" onclick="fecharModal()">✕</button>
+    <div class="modal-titulo">👴 Prontuário do Idoso</div>
+    <div class="modal-sub" id="modal-sub-info">Equipe — Microárea —</div>
+
+    <input type="hidden" id="idoso-id">
+
+    <div class="grid-2">
+      <div>
+        <label class="modal-label">Código Família</label>
+        <input type="text" class="modal-input upper" id="idoso-familia" placeholder="Ex: F013" maxlength="10">
+      </div>
+      <div>
+        <label class="modal-label">Prontuário</label>
+        <input type="text" class="modal-input" id="idoso-prontuario" placeholder="Nº prontuário">
+      </div>
+    </div>
+
+    <label class="modal-label">Nome completo</label>
+    <input type="text" class="modal-input upper" id="idoso-nome" placeholder="Nome do paciente" maxlength="60">
+
+    <div class="grid-2">
+      <div>
+        <label class="modal-label">Data de Nascimento</label>
+        <input type="date" class="modal-input" id="idoso-nascimento" onchange="calcularIdade()">
+      </div>
+      <div>
+        <label class="modal-label">Idade</label>
+        <input type="text" class="modal-input" id="idoso-idade" placeholder="Auto" readonly>
+      </div>
+    </div>
+
+    <label class="modal-label">Cartão SUS</label>
+    <input type="text" class="modal-input" id="idoso-sus" placeholder="Número do SUS" maxlength="20">
+
+    <label class="modal-label">Endereço</label>
+    <input type="text" class="modal-input" id="idoso-endereco" placeholder="Endereço / referência" maxlength="100">
+
+    <div class="secao-titulo">📋 AMPI-AB</div>
+    <div class="grid-2">
+      <div>
+        <label class="modal-label">Data de Realização</label>
+        <input type="date" class="modal-input" id="idoso-data-ampi" onchange="calcularRetorno()">
+      </div>
+      <div>
+        <label class="modal-label">Classificação AMPI-AB</label>
+        <select class="modal-select" id="idoso-ampi" onchange="calcularRetorno()">
+          <option value="">Selecione...</option>
+          <option value="saudavel">Saudável (12m)</option>
+          <option value="prefragil">Pré-frágil (6m)</option>
+          <option value="fragil">Frágil (6m)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label class="modal-label">Data de Retorno</label>
+        <input type="text" class="modal-input" id="idoso-retorno" placeholder="Automático" readonly>
+      </div>
+      <div>
+        <label class="modal-label">PTS</label>
+        <select class="modal-select" id="idoso-pts">
+          <option value="nao">Não</option>
+          <option value="sim">Sim</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="secao-titulo">💊 Condições Crônicas</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0">
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="idoso-hipertenso" style="width:15px;height:15px;accent-color:var(--roxo)"> Hipertenso
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="idoso-diabetico" style="width:15px;height:15px;accent-color:var(--roxo)"> Diabético
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="idoso-acamado" style="width:15px;height:15px;accent-color:var(--roxo)"> Acamado
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="idoso-deficiencia" style="width:15px;height:15px;accent-color:var(--roxo)"> Deficiência
+      </label>
+    </div>
+
+    <label class="modal-label">Observações</label>
+    <textarea class="modal-textarea" id="idoso-obs" placeholder="Observações clínicas, visitas, situação familiar..." maxlength="800"></textarea>
+
+    <div class="modal-acoes">
+      <button class="btn-perigo" id="btn-excluir-idoso" onclick="excluirIdoso()" style="display:none">Excluir</button>
+      <button class="btn-secundario" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-salvar" onclick="salvarIdoso()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Drive Loading -->
+<div id="drive-loading-overlay">
+  <div class="spinner"></div>
+  <p id="drive-loading-msg">Sincronizando com o Google Drive...</p>
+</div>
+
+<div id="toast"></div>
+
+<!-- ================================================
+     JAVASCRIPT
+================================================ -->
+<script>
+'use strict';
+
+/* ================================================
+   CONFIGURAÇÃO
+================================================ */
+// CLIENT_ID do Google OAuth — substitua pelo seu
+const CLIENT_ID   = 'SEU_CLIENT_ID_AQUI.apps.googleusercontent.com';
+const DRIVE_FILE  = 'prontuario_idoso_ubs.json';
+const SCOPES      = 'https://www.googleapis.com/auth/drive.file';
+
+// 7 Equipes, 5 Microáreas cada
+const EQUIPES = [
+  { id: 'E1', nome: 'Equipe 1' },
+  { id: 'E2', nome: 'Equipe 2' },
+  { id: 'E3', nome: 'Equipe 3' },
+  { id: 'E4', nome: 'Equipe 4' },
+  { id: 'E5', nome: 'Equipe 5' },
+  { id: 'E6', nome: 'Equipe 6' },
+  { id: 'E7', nome: 'Equipe 7' },
+];
+
+const MICROAREAS = ['Microárea 1','Microárea 2','Microárea 3','Microárea 4','Microárea 5'];
+
+/* ================================================
+   ESTADO
+================================================ */
+let equipeAtiva   = EQUIPES[0].id;
+let microAtiva    = 0; // índice 0–4
+let idosoAtual    = null;
+let filtroAtivo   = '';
+let accessToken   = null;
+let driveFileId   = null;
+let driveReady    = false;
+let tokenClient;
+
+/* ================================================
+   STORAGE
+================================================ */
+// Chave: prontuario_idoso_E1_0  (equipe + índice microárea)
+function chave(eq, mi) { return `pront_idoso_${eq}_${mi}`; }
+
+const stor = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem(k)) ?? []; } catch { return []; } },
+  set: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+
+function getIdosos(eq, mi) { return stor.get(chave(eq, mi)); }
+function setIdosos(eq, mi, lista) { stor.set(chave(eq, mi), lista); }
+
+function getIdososAtivos() { return getIdosos(equipeAtiva, microAtiva); }
+
+/* ================================================
+   UTILS
+================================================ */
+function gerarId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function calcIdade(nascStr) {
+  if (!nascStr) return null;
+  const nasc = new Date(nascStr);
+  const hoje = new Date();
+  let anos = hoje.getFullYear() - nasc.getFullYear();
+  if (hoje.getMonth() < nasc.getMonth() ||
+      (hoje.getMonth() === nasc.getMonth() && hoje.getDate() < nasc.getDate())) anos--;
+  return anos;
+}
+
+function alertaRetorno(retornoStr) {
+  if (!retornoStr) return '';
+  // retornoStr formato DD/MM/YYYY
+  const [d,m,a] = retornoStr.split('/');
+  const data = new Date(`${a}-${m}-${d}`);
+  const hoje = new Date();
+  const diff = Math.ceil((data - hoje) / (1000*60*60*24));
+  if (diff < 0)  return '<span class="badge badge-alerta">Vencido</span>';
+  if (diff <= 30) return `<span class="badge badge-alerta">Retorno em ${diff}d</span>`;
+  return '';
+}
+
+let toastTimer;
+function mostrarToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visivel');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('visivel'), 2500);
+}
+
+/* ================================================
+   NAVEGAÇÃO — EQUIPES E MICROÁREAS
+================================================ */
+function renderNavEquipes() {
+  const row = document.getElementById('equipes-row');
+  row.innerHTML = EQUIPES.map(eq => `
+    <button class="chip-equipe${eq.id===equipeAtiva?' ativo':''}"
+      onclick="selecionarEquipe('${eq.id}')">${eq.nome}</button>
+  `).join('');
+}
+
+function renderNavMicro() {
+  const row = document.getElementById('microareas-row');
+  row.innerHTML = MICROAREAS.map((m,i) => `
+    <button class="chip-micro${i===microAtiva?' ativo':''}"
+      onclick="selecionarMicro(${i})">${m}</button>
+  `).join('');
+}
+
+function selecionarEquipe(id) {
+  equipeAtiva = id;
+  microAtiva  = 0;
+  renderNavEquipes();
+  renderNavMicro();
+  renderLista();
+}
+
+function selecionarMicro(idx) {
+  microAtiva = idx;
+  renderNavMicro();
+  renderLista();
+}
+
+/* ================================================
+   FILTRO
+================================================ */
+function setFiltro(el, f) {
+  document.querySelectorAll('.filtro-chip').forEach(c => c.classList.remove('ativo'));
+  el.classList.add('ativo');
+  filtroAtivo = f;
+  renderLista();
+}
+
+/* ================================================
+   RENDERIZAÇÃO DA LISTA
+================================================ */
+function renderLista() {
+  const eq    = EQUIPES.find(e => e.id === equipeAtiva);
+  const micro = MICROAREAS[microAtiva];
+
+  // Breadcrumb
+  document.getElementById('breadcrumb').innerHTML =
+    `👴 Prontuários <span class="sep">›</span> <span>${eq.nome}</span> <span class="sep">›</span> <span>${micro}</span>`;
+
+  // Título
+  document.getElementById('titulo-lista').textContent =
+    `👴 ${eq.nome} — ${micro}`;
+
+  // Dados
+  let lista = getIdososAtivos();
+  const busca = document.getElementById('busca-idoso').value.toLowerCase();
+
+  // Filtro ampi/pts
+  if (filtroAtivo === 'pts') {
+    lista = lista.filter(x => x.pts === 'sim');
+  } else if (filtroAtivo === 'retorno') {
+    const hoje = new Date();
+    lista = lista.filter(x => {
+      if (!x.retorno) return false;
+      const [d,m,a] = x.retorno.split('/');
+      const data = new Date(`${a}-${m}-${d}`);
+      const diff = Math.ceil((data - hoje) / (1000*60*60*24));
+      return diff <= 30;
+    });
+  } else if (filtroAtivo) {
+    lista = lista.filter(x => x.ampi === filtroAtivo);
+  }
+
+  // Busca
+  if (busca) {
+    lista = lista.filter(x =>
+      x.nome?.toLowerCase().includes(busca) ||
+      x.familia?.toLowerCase().includes(busca) ||
+      x.prontuario?.toLowerCase().includes(busca) ||
+      x.sus?.toLowerCase().includes(busca)
+    );
+  }
+
+  // Stats
+  const todos = getIdososAtivos();
+  const nSau  = todos.filter(x=>x.ampi==='saudavel').length;
+  const nPre  = todos.filter(x=>x.ampi==='prefragil').length;
+  const nFrag = todos.filter(x=>x.ampi==='fragil').length;
+  const nPTS  = todos.filter(x=>x.pts==='sim').length;
+
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-pill roxo"><span class="n">${todos.length}</span> Total</div>
+    <div class="stat-pill verde"><span class="n">${nSau}</span> Saudável</div>
+    <div class="stat-pill amarelo"><span class="n">${nPre}</span> Pré-frágil</div>
+    <div class="stat-pill vermelho"><span class="n">${nFrag}</span> Frágil</div>
+    <div class="stat-pill roxo"><span class="n">${nPTS}</span> PTS</div>
+  `;
+
+  // Contadores totais de todas microáreas desta equipe
+  let totalEquipe = 0;
+  for (let i = 0; i < 5; i++) {
+    totalEquipe += getIdosos(equipeAtiva, i).length;
+  }
+  document.getElementById('micro-contadores').innerHTML =
+    `Total na equipe: <strong>${totalEquipe}</strong> idosos &nbsp;|&nbsp; Nesta microárea: <strong>${todos.length}</strong>`;
+
+  // Lista
+  const el = document.getElementById('lista-idosos');
+  if (!lista.length) {
+    el.innerHTML = `
+      <div class="vazio">
+        <div class="vazio-icon">👴</div>
+        <div class="vazio-txt">${busca||filtroAtivo ? 'Nenhum resultado encontrado' : 'Nenhum idoso cadastrado'}</div>
+        <div class="vazio-sub">${busca||filtroAtivo ? 'Tente outros termos ou filtros' : 'Clique em "+ Novo Idoso" para começar'}</div>
+      </div>`;
+    return;
+  }
+
+  const ampiMap = { saudavel: 'badge-saudavel', prefragil: 'badge-prefragil', fragil: 'badge-fragil' };
+  const ampiTxt = { saudavel: 'Saudável', prefragil: 'Pré-frágil', fragil: 'Frágil' };
+
+  el.innerHTML = lista.map(rec => {
+    const idade = rec.nascimento ? calcIdade(rec.nascimento) : null;
+    const bClass = ampiMap[rec.ampi] || 'badge-sem';
+    const bTxt   = ampiTxt[rec.ampi] || 'Sem AMPI';
+    const tags = [];
+    if (rec.ampi)         tags.push(`<span class="badge ${bClass}">${bTxt}</span>`);
+    if (rec.pts === 'sim') tags.push(`<span class="badge badge-pts">PTS</span>`);
+    if (rec.hipertenso)   tags.push(`<span class="badge" style="background:#e0e7ff;color:#3730a3">HAS</span>`);
+    if (rec.diabetico)    tags.push(`<span class="badge" style="background:#fff7ed;color:#c2410c">DM</span>`);
+    if (rec.acamado)      tags.push(`<span class="badge" style="background:#f1f5f9;color:#475569">Acamado</span>`);
+    const alerta = alertaRetorno(rec.retorno);
+    if (alerta) tags.push(alerta);
+
+    const sub = [
+      rec.familia ? `🏠 ${rec.familia}` : '',
+      idade !== null ? `${idade} anos` : '',
+      rec.prontuario ? `Pront. ${rec.prontuario}` : '',
+      rec.retorno ? `Retorno: ${rec.retorno}` : '',
+    ].filter(Boolean).join(' &nbsp;·&nbsp; ');
+
+    return `
+      <div class="pront-card" onclick="abrirModal('${rec.id}')">
+        <div class="pront-card-icon">👴</div>
+        <div class="pront-card-info">
+          <div class="pront-card-nome">${rec.nome || '—'}</div>
+          <div class="pront-card-sub">${sub}</div>
+        </div>
+        <div class="pront-card-tags">${tags.join('')}</div>
+      </div>`;
+  }).join('');
+}
+
+/* ================================================
+   MODAL — ABRIR / FECHAR
+================================================ */
+function abrirModal(id) {
+  idosoAtual = id;
+  const lista = getIdososAtivos();
+  const rec   = id ? lista.find(x => x.id === id) : null;
+
+  const eq    = EQUIPES.find(e => e.id === equipeAtiva);
+  const micro = MICROAREAS[microAtiva];
+  document.getElementById('modal-sub-info').textContent = `${eq.nome} — ${micro}`;
+
+  document.getElementById('idoso-id').value           = rec?.id || '';
+  document.getElementById('idoso-familia').value      = rec?.familia || '';
+  document.getElementById('idoso-prontuario').value   = rec?.prontuario || '';
+  document.getElementById('idoso-nome').value         = rec?.nome || '';
+  document.getElementById('idoso-nascimento').value   = rec?.nascimento || '';
+  document.getElementById('idoso-idade').value        = rec?.nascimento ? calcIdade(rec.nascimento) + ' anos' : '';
+  document.getElementById('idoso-sus').value          = rec?.sus || '';
+  document.getElementById('idoso-endereco').value     = rec?.endereco || '';
+  document.getElementById('idoso-data-ampi').value    = rec?.dataAmpi || '';
+  document.getElementById('idoso-ampi').value         = rec?.ampi || '';
+  document.getElementById('idoso-retorno').value      = rec?.retorno || '';
+  document.getElementById('idoso-pts').value          = rec?.pts || 'nao';
+  document.getElementById('idoso-hipertenso').checked = rec?.hipertenso || false;
+  document.getElementById('idoso-diabetico').checked  = rec?.diabetico  || false;
+  document.getElementById('idoso-acamado').checked    = rec?.acamado    || false;
+  document.getElementById('idoso-deficiencia').checked= rec?.deficiencia|| false;
+  document.getElementById('idoso-obs').value          = rec?.obs || '';
+
+  document.getElementById('btn-excluir-idoso').style.display = rec ? 'block' : 'none';
+  document.getElementById('overlay-idoso').classList.add('ativo');
+}
+
+function fecharModal() {
+  document.getElementById('overlay-idoso').classList.remove('ativo');
+  idosoAtual = null;
+}
+
+function fecharFora(e) {
+  if (e.target === document.getElementById('overlay-idoso')) fecharModal();
+}
+
+/* ================================================
+   MODAL — CALCULAR AUTOMÁTICOS
+================================================ */
+function calcularIdade() {
+  const nasc = document.getElementById('idoso-nascimento').value;
+  document.getElementById('idoso-idade').value = nasc ? calcIdade(nasc) + ' anos' : '';
+  calcularRetorno();
+}
+
+function calcularRetorno() {
+  const dataAmpi = document.getElementById('idoso-data-ampi').value;
+  const ampi     = document.getElementById('idoso-ampi').value;
+  if (!dataAmpi || !ampi) { document.getElementById('idoso-retorno').value = ''; return; }
+  const d = new Date(dataAmpi);
+  const meses = ampi === 'saudavel' ? 12 : 6;
+  d.setMonth(d.getMonth() + meses);
+  document.getElementById('idoso-retorno').value = d.toLocaleDateString('pt-BR');
+}
+
+/* ================================================
+   CRUD — SALVAR / EXCLUIR
+================================================ */
+function salvarIdoso() {
+  const nome = document.getElementById('idoso-nome').value.trim();
+  if (!nome) { mostrarToast('Informe o nome!'); return; }
+
+  const lista = getIdososAtivos();
+  const rec = {
+    id:          document.getElementById('idoso-id').value || gerarId(),
+    equipe:      equipeAtiva,
+    micro:       microAtiva,
+    familia:     document.getElementById('idoso-familia').value.toUpperCase().trim(),
+    prontuario:  document.getElementById('idoso-prontuario').value.trim(),
+    nome:        nome.toUpperCase(),
+    nascimento:  document.getElementById('idoso-nascimento').value,
+    sus:         document.getElementById('idoso-sus').value.trim(),
+    endereco:    document.getElementById('idoso-endereco').value.trim(),
+    dataAmpi:    document.getElementById('idoso-data-ampi').value,
+    ampi:        document.getElementById('idoso-ampi').value,
+    retorno:     document.getElementById('idoso-retorno').value,
+    pts:         document.getElementById('idoso-pts').value,
+    hipertenso:  document.getElementById('idoso-hipertenso').checked,
+    diabetico:   document.getElementById('idoso-diabetico').checked,
+    acamado:     document.getElementById('idoso-acamado').checked,
+    deficiencia: document.getElementById('idoso-deficiencia').checked,
+    obs:         document.getElementById('idoso-obs').value.trim(),
+  };
+
+  const idx = lista.findIndex(x => x.id === rec.id);
+  if (idx >= 0) lista[idx] = rec; else lista.push(rec);
+  setIdosos(equipeAtiva, microAtiva, lista);
+
+  fecharModal();
+  renderLista();
+  mostrarToast('Idoso salvo!');
+
+  if (accessToken) salvarNoDrive();
+}
+
+function excluirIdoso() {
+  if (!confirm('Excluir este prontuário?')) return;
+  let lista = getIdososAtivos();
+  lista = lista.filter(x => x.id !== idosoAtual);
+  setIdosos(equipeAtiva, microAtiva, lista);
+  fecharModal();
+  renderLista();
+  mostrarToast('Prontuário excluído!');
+  if (accessToken) salvarNoDrive();
+}
+
+/* ================================================
+   TECLADO
+================================================ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') fecharModal();
+});
+
+/* ================================================
+   BACKUP / IMPORTAÇÃO
+================================================ */
+function coletarTodosDados() {
+  const dados = {};
+  for (const eq of EQUIPES) {
+    dados[eq.id] = {};
+    for (let i = 0; i < 5; i++) {
+      dados[eq.id][i] = getIdosos(eq.id, i);
+    }
+  }
+  return dados;
+}
+
+function exportarBackup() {
+  const backup = {
+    versao: 1,
+    app: 'prontuario_idoso_ubs',
+    exportadoEm: new Date().toISOString(),
+    dados: coletarTodosDados(),
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `backup_idosos_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  mostrarToast('Backup exportado!');
+}
+
+function importarBackup() {
+  document.getElementById('input-importar').value = '';
+  document.getElementById('input-importar').click();
+}
+
+function processarImportacao(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const bk = JSON.parse(e.target.result);
+      if (!bk.dados) { mostrarToast('Arquivo inválido!'); return; }
+
+      let total = 0;
+      for (const eq of EQUIPES) {
+        if (bk.dados[eq.id]) {
+          for (let i = 0; i < 5; i++) {
+            if (Array.isArray(bk.dados[eq.id][i])) {
+              total += bk.dados[eq.id][i].length;
+            }
+          }
+        }
+      }
+
+      if (!confirm(`Importar backup com ${total} idoso(s)?\nSubstitui TODOS os dados atuais.`)) return;
+
+      for (const eq of EQUIPES) {
+        if (bk.dados[eq.id]) {
+          for (let i = 0; i < 5; i++) {
+            if (Array.isArray(bk.dados[eq.id][i])) {
+              setIdosos(eq.id, i, bk.dados[eq.id][i]);
+            }
+          }
+        }
+      }
+      renderLista();
+      mostrarToast(`${total} idosos importados!`);
+    } catch(err) { mostrarToast('Erro ao ler arquivo!'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ================================================
+   PDF
+================================================ */
+function gerarPDF() {
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const W = 210;
+  const lista = getIdososAtivos();
+  const eq    = EQUIPES.find(e => e.id === equipeAtiva);
+  const micro = MICROAREAS[microAtiva];
+
+  // Cabeçalho
+  pdf.setFillColor(59, 31, 122);
+  pdf.rect(0, 0, W, 20, 'F');
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(11); pdf.setFont(undefined, 'bold');
+  pdf.text('AMA UBS INTEGRADA JD. SÃO FRANCISCO II', W/2, 9, { align: 'center' });
+  pdf.setFontSize(8);
+  pdf.text(`Prontuário do Idoso — ${eq.nome} — ${micro}  |  Gerado: ${new Date().toLocaleDateString('pt-BR')}`, W/2, 16, { align: 'center' });
+  pdf.setTextColor(0, 0, 0);
+
+  // Cabeçalho tabela
+  const mg = 8;
+  const cols = [12, 55, 12, 18, 20, 22, 22, 25];
+  const headers = ['Fam.', 'Nome', 'Idade', 'AMPI', 'Retorno', 'HAS/DM', 'PTS', 'Observação'];
+  const colX = [mg];
+  for (let i = 1; i < cols.length; i++) colX.push(colX[i-1] + cols[i-1]);
+
+  let y = 26;
+  pdf.setFillColor(243, 240, 255);
+  pdf.rect(mg, y - 4, W - mg*2, 6, 'F');
+  pdf.setFontSize(7); pdf.setFont(undefined, 'bold'); pdf.setTextColor(59, 31, 122);
+  headers.forEach((h, i) => pdf.text(h, colX[i] + 1, y));
+  pdf.setDrawColor(200, 190, 230);
+  pdf.line(mg, y + 2, W - mg, y + 2);
+  y += 7;
+
+  pdf.setFont(undefined, 'normal'); pdf.setFontSize(7); pdf.setTextColor(0, 0, 0);
+  const ampiAbrev = { saudavel: 'S', prefragil: 'PF', fragil: 'F' };
+
+  if (!lista.length) {
+    pdf.setTextColor(150, 150, 150);
+    pdf.text('Nenhum idoso cadastrado nesta microárea.', W/2, y + 10, { align: 'center' });
+  }
+
+  for (const rec of lista) {
+    if (y > 270) {
+      pdf.addPage();
+      pdf.setFillColor(59, 31, 122); pdf.rect(0, 0, W, 12, 'F');
+      pdf.setTextColor(255,255,255); pdf.setFontSize(8); pdf.setFont(undefined, 'bold');
+      pdf.text(`Prontuário do Idoso — ${eq.nome} — ${micro} (cont.)`, W/2, 8, { align: 'center' });
+      pdf.setTextColor(0,0,0); y = 18;
+    }
+
+    const idade = rec.nascimento ? calcIdade(rec.nascimento) + 'a' : '';
+    const crons = [rec.hipertenso?'HAS':'', rec.diabetico?'DM':''].filter(Boolean).join('/');
+
+    if (y % 14 < 7) {
+      pdf.setFillColor(250, 248, 255);
+      pdf.rect(mg, y - 3.5, W - mg*2, 5.5, 'F');
+    }
+
+    pdf.text((rec.familia||'').substring(0,6),              colX[0]+1, y);
+    pdf.text((rec.nome||'').substring(0,28),                colX[1]+1, y);
+    pdf.text(idade,                                          colX[2]+1, y);
+    pdf.text(ampiAbrev[rec.ampi]||'—',                       colX[3]+1, y);
+    pdf.text((rec.retorno||'—').substring(0,10),             colX[4]+1, y);
+    pdf.text(crons||'—',                                     colX[5]+1, y);
+    pdf.text(rec.pts==='sim'?'Sim':'—',                       colX[6]+1, y);
+    pdf.text((rec.obs||'').substring(0,22),                  colX[7]+1, y);
+
+    pdf.setDrawColor(220, 215, 235);
+    pdf.line(mg, y + 2, W - mg, y + 2);
+    y += 5.5;
+  }
+
+  // Rodapé
+  pdf.setFontSize(7); pdf.setTextColor(120, 120, 120);
+  pdf.text(`Total: ${lista.length} idoso(s)  |  AMPI: S=Saudável  PF=Pré-frágil  F=Frágil`, mg, 285);
+
+  pdf.save(`prontuario_idosos_${eq.id}_micro${microAtiva+1}_${new Date().toISOString().slice(0,10)}.pdf`);
+  mostrarToast('PDF gerado!');
+}
+
+/* ================================================
+   GOOGLE DRIVE — INICIALIZAÇÃO
+================================================ */
+function gapiLoaded() {
+  gapi.load('client', async () => {
+    await gapi.client.init({ discoveryDocs: [] });
+
+    const savedToken = sessionStorage.getItem('drive_access_token');
+    if (savedToken) {
+      accessToken = savedToken;
+      gapi.client.setToken({ access_token: accessToken });
+      await onDriveConectado();
+    }
+
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: handleTokenResponse,
+    });
+
+    driveReady = true;
+    if (!accessToken) atualizarUIDrive('desconectado', 'Drive: não conectado');
+  });
+}
+
+function handleAuthClick() {
+  if (!driveReady) { mostrarToast('Aguarde a API carregar...'); return; }
+  tokenClient.requestAccessToken({ prompt: '' });
+}
+
+async function handleTokenResponse(resp) {
+  if (resp.error) { mostrarToast('Erro na autenticação!'); return; }
+  accessToken = resp.access_token;
+  gapi.client.setToken({ access_token: accessToken });
+  sessionStorage.setItem('drive_access_token', accessToken);
+  await onDriveConectado();
+}
+
+async function onDriveConectado() {
+  atualizarUIDrive('sincronizando', 'Carregando dados do Drive...');
+  mostrarLoadingDrive('Buscando dados no Google Drive...');
+  try {
+    await carregarDoDrive();
+    atualizarUIDrive('conectado', 'Drive sincronizado ✓');
+    mostrarToast('Google Drive conectado!');
+    renderLista();
+  } catch(e) {
+    atualizarUIDrive('conectado', 'Drive conectado — sem dados anteriores');
+  } finally {
+    esconderLoadingDrive();
+  }
+}
+
+function handleSignOut() {
+  if (accessToken) google.accounts.oauth2.revoke(accessToken, () => {});
+  accessToken  = null;
+  driveFileId  = null;
+  sessionStorage.removeItem('drive_access_token');
+  gapi.client.setToken(null);
+  atualizarUIDrive('desconectado', 'Drive: não conectado');
+  mostrarToast('Desconectado do Drive');
+}
+
+/* ================================================
+   GOOGLE DRIVE — SALVAR
+================================================ */
+async function salvarNoDrive() {
+  if (!accessToken) return;
+  atualizarUIDrive('sincronizando', 'Salvando...');
+
+  const payload = JSON.stringify({
+    versao: 1,
+    app: 'prontuario_idoso_ubs',
+    salvoEm: new Date().toISOString(),
+    dados: coletarTodosDados(),
+  }, null, 2);
+
+  try {
+    if (driveFileId) {
+      await fetch(
+        `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,
+        {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+          body: payload,
+        }
+      );
+    } else {
+      const boundary = 'pront_bound_2025';
+      const meta = JSON.stringify({ name: DRIVE_FILE, mimeType: 'application/json' });
+      const body = [
+        `--${boundary}`,
+        'Content-Type: application/json; charset=UTF-8',
+        '', meta, '',
+        `--${boundary}`,
+        'Content-Type: application/json',
+        '', payload,
+        `--${boundary}--`,
+      ].join('\r\n');
+
+      const resp = await fetch(
+        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': `multipart/related; boundary="${boundary}"`,
+          },
+          body,
+        }
+      );
+      const data = await resp.json();
+      driveFileId = data.id;
+    }
+
+    atualizarUIDrive('conectado', `Salvo às ${new Date().toLocaleTimeString('pt-BR')} ✓`);
+    mostrarToast('Dados salvos no Drive!');
+  } catch(err) {
+    atualizarUIDrive('erro', 'Erro ao salvar!');
+    mostrarToast('Erro ao salvar no Drive!');
+  }
+}
+
+/* ================================================
+   GOOGLE DRIVE — CARREGAR
+================================================ */
+async function carregarDoDrive() {
+  if (!accessToken) throw new Error('Sem token');
+
+  const searchResp = await fetch(
+    `https://www.googleapis.com/drive/v3/files?q=name%3D'${DRIVE_FILE}'%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime)&spaces=drive`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  const searchData = await searchResp.json();
+  if (!searchData.files?.length) return;
+
+  const arquivo = searchData.files.sort((a, b) =>
+    new Date(b.modifiedTime) - new Date(a.modifiedTime)
+  )[0];
+  driveFileId = arquivo.id;
+
+  const fileResp = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  const bk = await fileResp.json();
+
+  if (bk.dados) {
+    for (const eq of EQUIPES) {
+      if (bk.dados[eq.id]) {
+        for (let i = 0; i < 5; i++) {
+          if (Array.isArray(bk.dados[eq.id][i])) {
+            setIdosos(eq.id, i, bk.dados[eq.id][i]);
+          }
+        }
+      }
+    }
+  }
+  mostrarToast(`Dados carregados! (${new Date(bk.salvoEm).toLocaleString('pt-BR')})`);
+}
+
+/* ================================================
+   GOOGLE DRIVE — UI HELPERS
+================================================ */
+function atualizarUIDrive(estado, texto) {
+  const dot  = document.getElementById('drive-dot');
+  const txt  = document.getElementById('drive-status-texto');
+  const btnC = document.getElementById('btn-conectar-drive');
+  const btnS = document.getElementById('btn-salvar-drive');
+  const btnO = document.getElementById('btn-sair-drive');
+
+  dot.className = 'dot';
+  txt.textContent = texto;
+
+  if (estado === 'conectado') {
+    dot.classList.add('conectado');
+    btnC.style.display = 'none';
+    btnS.style.display = 'flex';
+    btnO.style.display = 'flex';
+  } else if (estado === 'sincronizando') {
+    dot.classList.add('sincronizando');
+    btnS.style.display = 'flex';
+    btnO.style.display = 'flex';
+    btnC.style.display = 'none';
+  } else if (estado === 'erro') {
+    dot.classList.add('erro');
+  } else {
+    btnC.style.display = 'flex';
+    btnS.style.display = 'none';
+    btnO.style.display = 'none';
+  }
+}
+
+function mostrarLoadingDrive(msg) {
+  document.getElementById('drive-loading-msg').textContent = msg;
+  document.getElementById('drive-loading-overlay').classList.add('ativo');
+}
+function esconderLoadingDrive() {
+  document.getElementById('drive-loading-overlay').classList.remove('ativo');
+}
+
+/* ================================================
+   INICIALIZAÇÃO
+================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderNavEquipes();
+  renderNavMicro();
+  renderLista();
+
+  let tentativas = 0;
+  const aguardar = setInterval(() => {
+    tentativas++;
+    if (window.gapi && window.google?.accounts?.oauth2) {
+      clearInterval(aguardar);
+      gapiLoaded();
+    } else if (tentativas > 100) {
+      clearInterval(aguardar);
+      atualizarUIDrive('erro', 'Configure o CLIENT_ID do Google para usar o Drive');
+    }
+  }, 100);
+});
+</script>
+</body>
+</html>
